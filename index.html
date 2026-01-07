@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personality Quiz - MBTI, IQ Test & Snake Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Container */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 0 30px;
+            color: white;
+        }
+
+        .header .logo {
+            font-size: 64px;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+        }
+
+        .card.snake-card {
+            background: #1a1a2e;
+            color: white;
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title.mbti { color: #5a52e0; }
+        .card-title.iq { color: #e55555; }
+        .card-title.snake { color: #4CAF50; }
+
+        .card-desc {
+            color: #636e72;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .snake-card .card-desc {
+            color: #aaa;
+        }
+
+        .card-meta {
+            color: #b2bec3;
+            font-size: 12px;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-primary {
+            background: #6c63ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a52e0;
+        }
+
+        .btn-secondary {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #e55555;
+        }
+
+        .btn-snake {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-snake:hover {
+            background: #388E3C;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .btn-white {
+            background: white;
+            color: #6c63ff;
+        }
+
+        .btn-white:hover {
+            background: #f0f0f0;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Quiz Screen */
+        .quiz-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .quiz-info h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .quiz-info p {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+
+        .question-badge {
+            display: inline-block;
+            background: #6c63ff;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            line-height: 1.5;
+            margin-bottom: 24px;
+            color: #2d3436;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .option:hover {
+            background: #e8e6ff;
+            border-color: #6c63ff;
+        }
+
+        .option.selected {
+            background: #e8e6ff;
+            border-color: #6c63ff;
+        }
+
+        .option-label {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid #6c63ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #6c63ff;
+            flex-shrink: 0;
+        }
+
+        .option-text {
+            font-size: 15px;
+            color: #2d3436;
+        }
+
+        /* Result Screen */
+        .result-header {
+            text-align: center;
+            color: white;
+            padding: 40px 0 20px;
+        }
+
+        .result-header h2 {
+            font-size: 24px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            margin-bottom: 16px;
+        }
+
+        .result-type {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 16px;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .result-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #5a52e0;
+            margin-bottom: 16px;
+        }
+
+        .result-desc {
+            color: #636e72;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .traits-section {
+            margin-top: 24px;
+            text-align: left;
+        }
+
+        .traits-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #2d3436;
+        }
+
+        .trait-bar {
+            margin-bottom: 16px;
+        }
+
+        .trait-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .trait-labels span {
+            font-size: 12px;
+            color: #636e72;
+        }
+
+        .trait-labels .percent {
+            color: #6c63ff;
+            font-weight: 600;
+        }
+
+        .trait-progress {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .trait-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6c63ff, #9d97ff);
+            border-radius: 4px;
+        }
+
+        .strengths-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .strengths-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #2d3436;
+        }
+
+        .strengths-card ul {
+            color: #636e72;
+            font-size: 14px;
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+
+        .result-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .result-buttons .btn {
+            flex: 1;
+        }
+
+        /* IQ Result */
+        .iq-score {
+            font-size: 64px;
+            font-weight: 700;
+            color: #6c63ff;
+            margin: 16px 0;
+        }
+
+        .iq-correct {
+            color: #636e72;
+            font-size: 14px;
+        }
+
+        /* Snake Game */
+        .snake-screen {
+            background: #0f0f1a;
+        }
+
+        .snake-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: #1a1a2e;
+            border-radius: 0 0 16px 16px;
+            margin-bottom: 8px;
+        }
+
+        .snake-header .back-btn {
+            background: #2d2d44;
+        }
+
+        .snake-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .snake-scores {
+            text-align: right;
+        }
+
+        .snake-scores .score {
+            color: #4CAF50;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .snake-scores .high-score {
+            color: #FFD700;
+            font-size: 12px;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+        }
+
+        #gameCanvas {
+            background: #1a1a2e;
+            border-radius: 16px;
+            max-width: 100%;
+            touch-action: none;
+        }
+
+        .game-controls {
+            background: #1a1a2e;
+            padding: 16px;
+            border-radius: 16px 16px 0 0;
+            margin-top: 8px;
+            width: 100%;
+        }
+
+        .start-btn {
+            width: 200px;
+            margin: 0 auto 16px;
+            display: block;
+        }
+
+        .dpad {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .dpad-btn {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #2d2d44;
+            border: 2px solid #3d3d5c;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s;
+            user-select: none;
+        }
+
+        .dpad-btn:hover, .dpad-btn:active {
+            background: #4CAF50;
+            border-color: #81C784;
+        }
+
+        .dpad-btn.up { top: 0; left: 50%; transform: translateX(-50%); }
+        .dpad-btn.down { bottom: 0; left: 50%; transform: translateX(-50%); }
+        .dpad-btn.left { left: 0; top: 50%; transform: translateY(-50%); }
+        .dpad-btn.right { right: 0; top: 50%; transform: translateY(-50%); }
+
+        .dpad-center {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #1a1a2e;
+            border: 2px solid #2d2d44;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .swipe-hint {
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+            margin-top: 16px;
+        }
+
+        /* Game Overlay */
+        .game-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            border-radius: 16px;
+        }
+
+        .game-overlay h2 {
+            font-size: 32px;
+            margin-bottom: 16px;
+        }
+
+        .game-overlay p {
+            font-size: 16px;
+            opacity: 0.7;
+            margin-bottom: 8px;
+        }
+
+        .game-overlay .new-record {
+            color: #FFD700;
+            font-size: 18px;
+            margin: 16px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .container {
+                padding: 12px;
+            }
+
+            .header {
+                padding: 30px 0 20px;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .result-type {
+                font-size: 28px;
+                padding: 10px 20px;
+            }
+
+            .iq-score {
+                font-size: 48px;
+            }
+
+            .dpad {
+                width: 150px;
+                height: 150px;
+            }
+
+            .dpad-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Home Screen -->
+    <div id="homeScreen" class="screen active">
+        <div class="container">
+            <div class="header">
+                <div class="logo">🧠</div>
+                <h1>Personality Quiz</h1>
+                <p>Temukan kepribadianmu!</p>
+            </div>
+
+            <div class="card" onclick="startQuiz('mbti')">
+                <div class="card-title mbti">🧠 MBTI Test</div>
+                <p class="card-desc">Temukan tipe kepribadian MBTI kamu dari 16 tipe yang ada</p>
+                <p class="card-meta">⏱ 20 Pertanyaan • 5-10 menit</p>
+                <button class="btn btn-primary">Mulai Test MBTI</button>
+            </div>
+
+            <div class="card" onclick="startQuiz('iq')">
+                <div class="card-title iq">💡 IQ Test</div>
+                <p class="card-desc">Uji kemampuan logika dan penalaranmu</p>
+                <p class="card-meta">⏱ 15 Pertanyaan • 10-15 menit</p>
+                <button class="btn btn-secondary">Mulai Test IQ</button>
+            </div>
+
+            <div class="card snake-card" onclick="startSnake()">
+                <div class="card-title snake">🐍 Snake Game</div>
+                <p class="card-desc">Game klasik ular yang seru dan menantang!</p>
+                <p class="card-meta">🎮 Swipe atau gunakan D-Pad</p>
+                <button class="btn btn-snake">Main Snake</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quizScreen" class="screen">
+        <div class="container">
+            <div class="quiz-header">
+                <button class="back-btn" onclick="goHome()">←</button>
+                <div class="quiz-info">
+                    <h2 id="quizTitle">MBTI Test</h2>
+                    <p id="quizProgress">Pertanyaan 1 dari 20</p>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 5%"></div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-badge" id="questionBadge">Pertanyaan 1</div>
+                <div class="question-text" id="questionText">Loading...</div>
+                <div class="options" id="optionsContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="resultScreen" class="screen">
+        <div class="container">
+            <div class="result-header">
+                <h2>🎉 Hasil Test Kamu</h2>
+            </div>
+
+            <div class="result-card">
+                <div class="result-type" id="resultType">INTJ</div>
+                <div class="result-title" id="resultTitle">The Architect</div>
+                <p class="result-desc" id="resultDesc">Loading...</p>
+
+                <!-- MBTI Traits -->
+                <div class="traits-section" id="traitsSection">
+                    <div class="traits-title">Dimensi Kepribadian</div>
+                    <div class="trait-bar">
+                        <div class="trait-labels">
+                            <span>Introvert</span>
+                            <span class="percent" id="eiPercent">75%</span>
+                            <span>Extrovert</span>
+                        </div>
+                        <div class="trait-progress">
+                            <div class="trait-fill" id="eiFill" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div class="trait-bar">
+                        <div class="trait-labels">
+                            <span>Sensing</span>
+                            <span class="percent" id="snPercent">60%</span>
+                            <span>Intuition</span>
+                        </div>
+                        <div class="trait-progress">
+                            <div class="trait-fill" id="snFill" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    <div class="trait-bar">
+                        <div class="trait-labels">
+                            <span>Thinking</span>
+                            <span class="percent" id="tfPercent">80%</span>
+                            <span>Feeling</span>
+                        </div>
+                        <div class="trait-progress">
+                            <div class="trait-fill" id="tfFill" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    <div class="trait-bar">
+                        <div class="trait-labels">
+                            <span>Judging</span>
+                            <span class="percent" id="jpPercent">65%</span>
+                            <span>Perceiving</span>
+                        </div>
+                        <div class="trait-progress">
+                            <div class="trait-fill" id="jpFill" style="width: 65%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IQ Score -->
+                <div id="iqScoreSection" style="display: none;">
+                    <div class="iq-score" id="iqScore">120</div>
+                    <p class="iq-correct" id="iqCorrect">12 dari 15 jawaban benar</p>
+                </div>
+            </div>
+
+            <div class="strengths-card">
+                <h3>💪 Kelebihan</h3>
+                <ul id="strengthsList"></ul>
+            </div>
+
+            <div class="strengths-card">
+                <h3>🎯 Area Pengembangan</h3>
+                <ul id="weaknessesList"></ul>
+            </div>
+
+            <div class="result-buttons">
+                <button class="btn btn-outline" onclick="shareResult()">📤 Share</button>
+                <button class="btn btn-white" onclick="goHome()">🔄 Ulangi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Snake Game Screen -->
+    <div id="snakeScreen" class="screen snake-screen">
+        <div class="snake-header">
+            <button class="back-btn" onclick="exitSnake()">←</button>
+            <div class="snake-title">🐍 Snake Game</div>
+            <div class="snake-scores">
+                <div class="score" id="snakeScore">Score: 0</div>
+                <div class="high-score" id="snakeHighScore">Best: 0</div>
+            </div>
+        </div>
+
+        <div class="game-container">
+            <div style="position: relative;">
+                <canvas id="gameCanvas" width="360" height="360"></canvas>
+            </div>
+        </div>
+
+        <div class="game-controls">
+            <button class="btn btn-snake start-btn" id="snakeStartBtn" onclick="toggleSnakeGame()">▶️ START</button>
+            
+            <div class="dpad">
+                <button class="dpad-btn up" onclick="setSnakeDirection('up')">▲</button>
+                <button class="dpad-btn down" onclick="setSnakeDirection('down')">▼</button>
+                <button class="dpad-btn left" onclick="setSnakeDirection('left')">◀</button>
+                <button class="dpad-btn right" onclick="setSnakeDirection('right')">▶</button>
+                <div class="dpad-center"></div>
+            </div>
+
+            <p class="swipe-hint">Swipe on game area or use D-Pad</p>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA ====================
+        
+        const mbtiQuestions = [
+            // E/I Questions
+            { id: 1, text: "Saat berada di pesta atau acara sosial, kamu cenderung...", options: ["Berbicara dengan banyak orang dan menikmati keramaian", "Lebih suka berbicara dengan satu atau dua orang saja"], dimension: "EI", values: [0, 100] },
+            { id: 2, text: "Setelah seharian bersosialisasi, kamu merasa...", options: ["Lebih berenergi dan bersemangat", "Butuh waktu sendiri untuk mengisi ulang energi"], dimension: "EI", values: [0, 100] },
+            { id: 3, text: "Ketika menghadapi masalah, kamu lebih suka...", options: ["Mendiskusikannya dengan orang lain", "Memikirkannya sendiri terlebih dahulu"], dimension: "EI", values: [0, 100] },
+            { id: 4, text: "Dalam lingkungan kerja atau sekolah, kamu lebih nyaman...", options: ["Bekerja dalam tim dan berkolaborasi", "Bekerja sendiri dengan fokus penuh"], dimension: "EI", values: [0, 100] },
+            { id: 5, text: "Di waktu luang, kamu lebih memilih untuk...", options: ["Keluar dan bertemu teman-teman", "Menikmati aktivitas sendirian di rumah"], dimension: "EI", values: [0, 100] },
+            // S/N Questions
+            { id: 6, text: "Saat mempelajari sesuatu yang baru, kamu lebih suka...", options: ["Langkah-langkah praktis dan contoh nyata", "Memahami konsep dan teori di baliknya"], dimension: "SN", values: [0, 100] },
+            { id: 7, text: "Ketika membaca buku atau menonton film, kamu lebih tertarik pada...", options: ["Detail dan fakta-fakta yang disajikan", "Makna tersembunyi dan simbolisme"], dimension: "SN", values: [0, 100] },
+            { id: 8, text: "Dalam percakapan, kamu cenderung...", options: ["Fokus pada apa yang sedang terjadi saat ini", "Sering membicarakan kemungkinan masa depan"], dimension: "SN", values: [0, 100] },
+            { id: 9, text: "Saat mengerjakan proyek, kamu lebih suka...", options: ["Mengikuti instruksi yang sudah terbukti", "Mencoba pendekatan baru dan eksperimental"], dimension: "SN", values: [0, 100] },
+            { id: 10, text: "Kamu lebih mengandalkan...", options: ["Pengalaman dan fakta konkret", "Intuisi dan firasat"], dimension: "SN", values: [0, 100] },
+            // T/F Questions
+            { id: 11, text: "Saat mengambil keputusan penting, kamu lebih mempertimbangkan...", options: ["Logika dan analisis objektif", "Perasaan dan dampak pada orang lain"], dimension: "TF", values: [0, 100] },
+            { id: 12, text: "Ketika temanmu bercerita tentang masalahnya, kamu cenderung...", options: ["Memberikan solusi dan saran praktis", "Mendengarkan dan memberikan dukungan emosional"], dimension: "TF", values: [0, 100] },
+            { id: 13, text: "Dalam debat atau diskusi, kamu lebih fokus pada...", options: ["Kebenaran dan fakta meski menyakitkan", "Menjaga harmoni dan perasaan semua pihak"], dimension: "TF", values: [0, 100] },
+            { id: 14, text: "Kritik yang membangun menurutmu...", options: ["Penting untuk perbaikan meski tidak nyaman", "Harus disampaikan dengan hati-hati agar tidak menyakiti"], dimension: "TF", values: [0, 100] },
+            { id: 15, text: "Kamu lebih menghargai orang yang...", options: ["Jujur dan tegas meski terkesan kasar", "Baik hati dan penuh pertimbangan"], dimension: "TF", values: [0, 100] },
+            // J/P Questions
+            { id: 16, text: "Dalam menjalani hari-hari, kamu lebih suka...", options: ["Memiliki jadwal dan rencana yang jelas", "Mengikuti arus dan fleksibel"], dimension: "JP", values: [0, 100] },
+            { id: 17, text: "Deadline atau tenggat waktu membuatmu...", options: ["Bekerja lebih awal untuk menyelesaikan tepat waktu", "Lebih produktif dan fokus menjelang deadline"], dimension: "JP", values: [0, 100] },
+            { id: 18, text: "Ruang kerja atau kamarmu biasanya...", options: ["Rapi dan terorganisir", "Sedikit berantakan tapi kamu tahu di mana semuanya"], dimension: "JP", values: [0, 100] },
+            { id: 19, text: "Saat merencanakan liburan, kamu...", options: ["Membuat itinerary detail dari awal", "Menyukai petualangan spontan tanpa rencana pasti"], dimension: "JP", values: [0, 100] },
+            { id: 20, text: "Kamu merasa lebih puas ketika...", options: ["Menyelesaikan tugas dan menutup proyek", "Menjaga opsi tetap terbuka untuk kemungkinan baru"], dimension: "JP", values: [0, 100] }
+        ];
+
+        const iqQuestions = [
+            { id: 1, text: "Jika 2 + 3 = 10, 7 + 2 = 63, 6 + 5 = 66, maka 8 + 4 = ?", options: ["96", "84", "48", "12"], correct: 0 },
+            { id: 2, text: "Manakah yang tidak termasuk kelompok ini?\nApel, Jeruk, Pisang, Tomat", options: ["Apel", "Jeruk", "Pisang", "Tomat"], correct: 3 },
+            { id: 3, text: "Lanjutkan pola: 2, 6, 12, 20, 30, ?", options: ["36", "40", "42", "44"], correct: 2 },
+            { id: 4, text: "TOKYO berhubungan dengan JEPANG seperti PARIS berhubungan dengan...", options: ["Italia", "Spanyol", "Prancis", "Jerman"], correct: 2 },
+            { id: 5, text: "Jika CLOUD dikodekan sebagai DMPVE, maka RAIN dikodekan sebagai...", options: ["SBJO", "QZHO", "SBJM", "RBJN"], correct: 0 },
+            { id: 6, text: "Sebuah jam menunjukkan pukul 3:15. Berapa derajat sudut antara jarum jam dan jarum menit?", options: ["0°", "7.5°", "15°", "22.5°"], correct: 1 },
+            { id: 7, text: "Jika A adalah ayah B, B adalah ayah C, maka A adalah... C", options: ["Paman", "Kakek", "Ayah", "Sepupu"], correct: 1 },
+            { id: 8, text: "Lanjutkan pola: 1, 1, 2, 3, 5, 8, 13, ?", options: ["18", "20", "21", "26"], correct: 2 },
+            { id: 9, text: "Jika 5 mesin dapat membuat 5 widget dalam 5 menit, berapa lama waktu yang dibutuhkan 100 mesin untuk membuat 100 widget?", options: ["100 menit", "20 menit", "5 menit", "1 menit"], correct: 2 },
+            { id: 10, text: "Manakah bilangan berikutnya: 3, 9, 27, 81, ?", options: ["162", "243", "324", "729"], correct: 1 },
+            { id: 11, text: "BOOK berhubungan dengan READING seperti FORK berhubungan dengan...", options: ["Drawing", "Writing", "Eating", "Cutting"], correct: 2 },
+            { id: 12, text: "Jika dalam satu balapan kamu menyalip orang di posisi kedua, kamu berada di posisi...?", options: ["Pertama", "Kedua", "Ketiga", "Keempat"], correct: 1 },
+            { id: 13, text: "Lanjutkan pola: 4, 8, 16, 32, 64, ?", options: ["96", "100", "128", "256"], correct: 2 },
+            { id: 14, text: "Sebuah kereta berangkat dari kota A ke kota B dengan kecepatan 60 km/jam. Kereta lain berangkat dari B ke A dengan kecepatan 40 km/jam. Jika jarak A-B adalah 100 km dan keduanya berangkat bersamaan, di mana mereka bertemu?", options: ["40 km dari A", "50 km dari A", "60 km dari A", "70 km dari A"], correct: 2 },
+            { id: 15, text: "Manakah yang merupakan anagram dari 'LISTEN'?", options: ["SILENT", "ENLIST", "TINSEL", "Semua benar"], correct: 3 }
+        ];
+
+        const mbtiTypes = {
+            "INTJ": { title: "The Architect", desc: "Pemikir strategis dengan imajinasi tinggi dan rencana untuk segalanya. Kamu memiliki visi yang jelas tentang bagaimana sesuatu seharusnya bekerja.", strengths: ["Berpikir strategis", "Independen", "Determinasi tinggi", "Penasaran intelektual"], weaknesses: ["Terlalu kritis", "Kurang sabar", "Sulit mengekspresikan emosi", "Perfeksionis berlebihan"] },
+            "INTP": { title: "The Logician", desc: "Penemu inovatif dengan rasa haus akan pengetahuan yang tak terpuaskan. Kamu menikmati analisis mendalam dan teori kompleks.", strengths: ["Analitis", "Objektif", "Imajinatif", "Berpikiran terbuka"], weaknesses: ["Terlalu abstrak", "Tidak sensitif", "Sering menunda", "Mudah bosan"] },
+            "ENTJ": { title: "The Commander", desc: "Pemimpin yang berani, imajinatif, dan berkemauan kuat. Kamu selalu menemukan jalan untuk mencapai tujuan.", strengths: ["Efisien", "Energik", "Percaya diri", "Karismatik"], weaknesses: ["Keras kepala", "Tidak sabar", "Arogan", "Dingin secara emosional"] },
+            "ENTP": { title: "The Debater", desc: "Pemikir cerdas dan penasaran yang tidak bisa menolak tantangan intelektual.", strengths: ["Berpengetahuan luas", "Cepat berpikir", "Orisinal", "Karismatik"], weaknesses: ["Suka berdebat", "Tidak sensitif", "Tidak toleran", "Sulit fokus"] },
+            "INFJ": { title: "The Advocate", desc: "Idealis yang tenang dan mistis namun sangat inspiratif. Kamu memiliki kemampuan untuk memahami orang lain dengan dalam.", strengths: ["Kreatif", "Berwawasan", "Berprinsip", "Altruistik"], weaknesses: ["Sensitif terhadap kritik", "Perfeksionis", "Tertutup", "Mudah kelelahan"] },
+            "INFP": { title: "The Mediator", desc: "Jiwa puitis yang baik hati dan selalu bersemangat membantu tujuan baik.", strengths: ["Empatik", "Murah hati", "Berpikiran terbuka", "Kreatif"], weaknesses: ["Terlalu idealis", "Kritis terhadap diri sendiri", "Tidak praktis", "Mudah terluka"] },
+            "ENFJ": { title: "The Protagonist", desc: "Pemimpin yang karismatik dan inspiratif, mampu memukau pendengar.", strengths: ["Toleran", "Dapat diandalkan", "Karismatik", "Altruistik"], weaknesses: ["Terlalu idealis", "Terlalu tidak egois", "Sensitif", "Ragu-ragu"] },
+            "ENFP": { title: "The Campaigner", desc: "Jiwa bebas yang antusias, kreatif, dan sosial. Kamu selalu bisa menemukan alasan untuk tersenyum.", strengths: ["Penasaran", "Observan", "Energik", "Antusias"], weaknesses: ["Kurang fokus", "Terlalu akomodatif", "Tidak terorganisir", "Terlalu optimis"] },
+            "ISTJ": { title: "The Logistician", desc: "Individu yang praktis dan berorientasi fakta, yang keandalannya tidak bisa diragukan.", strengths: ["Jujur", "Bertanggung jawab", "Tenang", "Praktis"], weaknesses: ["Keras kepala", "Tidak sensitif", "Menghakimi", "Selalu mengikuti aturan"] },
+            "ISFJ": { title: "The Defender", desc: "Pelindung yang sangat berdedikasi dan hangat, selalu siap membela orang yang dicintai.", strengths: ["Suportif", "Dapat diandalkan", "Sabar", "Observan"], weaknesses: ["Terlalu rendah hati", "Menolak perubahan", "Terlalu altruistik", "Menekan perasaan"] },
+            "ESTJ": { title: "The Executive", desc: "Administrator yang luar biasa, tak tertandingi dalam mengelola hal-hal atau orang.", strengths: ["Berdedikasi", "Berkemauan kuat", "Jujur", "Sabar"], weaknesses: ["Tidak fleksibel", "Tidak nyaman dengan hal tidak konvensional", "Menghakimi", "Terlalu fokus status"] },
+            "ESFJ": { title: "The Consul", desc: "Orang yang sangat peduli, sosial, dan populer, selalu bersemangat membantu.", strengths: ["Peduli", "Loyal", "Sensitif", "Hangat"], weaknesses: ["Khawatir status", "Tidak fleksibel", "Rentan kritik", "Terlalu tidak egois"] },
+            "ISTP": { title: "The Virtuoso", desc: "Eksperimentalis yang berani dan praktis, menguasai semua jenis alat.", strengths: ["Optimis", "Kreatif", "Praktis", "Spontan"], weaknesses: ["Keras kepala", "Tidak sensitif", "Pribadi", "Mudah bosan"] },
+            "ISFP": { title: "The Adventurer", desc: "Seniman yang fleksibel dan menawan, selalu siap menjelajahi dan mengalami hal baru.", strengths: ["Menawan", "Sensitif", "Imajinatif", "Penasaran"], weaknesses: ["Tidak bisa diprediksi", "Mudah stres", "Terlalu kompetitif", "Harga diri fluktuatif"] },
+            "ESTP": { title: "The Entrepreneur", desc: "Orang yang cerdas, energik, dan sangat perseptif, yang benar-benar menikmati hidup di tepi jurang.", strengths: ["Berani", "Rasional", "Praktis", "Orisinal"], weaknesses: ["Tidak sensitif", "Tidak sabar", "Pengambil risiko", "Tidak terstruktur"] },
+            "ESFP": { title: "The Entertainer", desc: "Penghibur yang spontan, energik, dan antusias. Kamu membuat hidup tidak pernah membosankan.", strengths: ["Berani", "Orisinal", "Estetis", "Praktis"], weaknesses: ["Sensitif", "Mudah bosan", "Kurang fokus", "Tidak suka perencanaan"] }
+        };
+
+        // ==================== QUIZ STATE ====================
+        
+        let currentQuiz = null;
+        let questions = [];
+        let currentQuestion = 0;
+        let scores = { EI: 0, SN: 0, TF: 0, JP: 0 };
+        let correctAnswers = 0;
+
+        // ==================== NAVIGATION ====================
+        
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function goHome() {
+            showScreen('homeScreen');
+            resetQuiz();
+        }
+
+        // ==================== QUIZ FUNCTIONS ====================
+        
+        function startQuiz(type) {
+            currentQuiz = type;
+            currentQuestion = 0;
+            scores = { EI: 0, SN: 0, TF: 0, JP: 0 };
+            correctAnswers = 0;
+
+            if (type === 'mbti') {
+                questions = shuffleArray([...mbtiQuestions]);
+                document.getElementById('quizTitle').textContent = 'MBTI Test';
+            } else {
+                questions = shuffleArray([...iqQuestions]);
+                document.getElementById('quizTitle').textContent = 'IQ Test';
+            }
+
+            showScreen('quizScreen');
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const q = questions[currentQuestion];
+            const total = questions.length;
+            const progress = ((currentQuestion + 1) / total) * 100;
+
+            document.getElementById('quizProgress').textContent = `Pertanyaan ${currentQuestion + 1} dari ${total}`;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            document.getElementById('questionBadge').textContent = `Pertanyaan ${currentQuestion + 1}`;
+            document.getElementById('questionText').textContent = q.text;
+
+            const optionsHtml = q.options.map((opt, i) => `
+                <div class="option" onclick="selectOption(${i})">
+                    <div class="option-label">${String.fromCharCode(65 + i)}</div>
+                    <div class="option-text">${opt}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('optionsContainer').innerHTML = optionsHtml;
+        }
+
+        function selectOption(index) {
+            const q = questions[currentQuestion];
+
+            // Highlight selected
+            document.querySelectorAll('.option').forEach((opt, i) => {
+                opt.classList.toggle('selected', i === index);
+            });
+
+            // Process answer
+            if (currentQuiz === 'mbti') {
+                scores[q.dimension] += q.values[index];
+            } else {
+                if (index === q.correct) {
+                    correctAnswers++;
+                }
+            }
+
+            // Next question after delay
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    displayQuestion();
+                } else {
+                    showResult();
+                }
+            }, 400);
+        }
+
+        function showResult() {
+            showScreen('resultScreen');
+
+            if (currentQuiz === 'mbti') {
+                showMBTIResult();
+            } else {
+                showIQResult();
+            }
+        }
+
+        function showMBTIResult() {
+            // Calculate averages
+            const ei = Math.round(scores.EI / 5);
+            const sn = Math.round(scores.SN / 5);
+            const tf = Math.round(scores.TF / 5);
+            const jp = Math.round(scores.JP / 5);
+
+            // Determine type
+            const type = (ei < 50 ? 'E' : 'I') + (sn < 50 ? 'S' : 'N') + (tf < 50 ? 'T' : 'F') + (jp < 50 ? 'J' : 'P');
+            const result = mbtiTypes[type];
+
+            // Display
+            document.getElementById('resultType').textContent = type;
+            document.getElementById('resultTitle').textContent = result.title;
+            document.getElementById('resultDesc').textContent = result.desc;
+
+            // Show traits, hide IQ
+            document.getElementById('traitsSection').style.display = 'block';
+            document.getElementById('iqScoreSection').style.display = 'none';
+
+            // Update trait bars
+            const displayEI = ei >= 50 ? ei : 100 - ei;
+            const displaySN = sn >= 50 ? sn : 100 - sn;
+            const displayTF = tf >= 50 ? tf : 100 - tf;
+            const displayJP = jp >= 50 ? jp : 100 - jp;
+
+            document.getElementById('eiPercent').textContent = `${displayEI}%`;
+            document.getElementById('snPercent').textContent = `${displaySN}%`;
+            document.getElementById('tfPercent').textContent = `${displayTF}%`;
+            document.getElementById('jpPercent').textContent = `${displayJP}%`;
+
+            document.getElementById('eiFill').style.width = `${ei}%`;
+            document.getElementById('snFill').style.width = `${sn}%`;
+            document.getElementById('tfFill').style.width = `${tf}%`;
+            document.getElementById('jpFill').style.width = `${jp}%`;
+
+            // Strengths & Weaknesses
+            document.getElementById('strengthsList').innerHTML = result.strengths.map(s => `<li>${s}</li>`).join('');
+            document.getElementById('weaknessesList').innerHTML = result.weaknesses.map(w => `<li>${w}</li>`).join('');
+        }
+
+        function showIQResult() {
+            const total = questions.length;
+            const percentage = (correctAnswers / total) * 100;
+
+            // Calculate IQ
+            let iqScore;
+            if (percentage >= 95) iqScore = 145 + Math.floor(Math.random() * 10);
+            else if (percentage >= 85) iqScore = 130 + Math.floor(Math.random() * 15);
+            else if (percentage >= 75) iqScore = 120 + Math.floor(Math.random() * 10);
+            else if (percentage >= 65) iqScore = 110 + Math.floor(Math.random() * 10);
+            else if (percentage >= 55) iqScore = 100 + Math.floor(Math.random() * 10);
+            else if (percentage >= 45) iqScore = 90 + Math.floor(Math.random() * 10);
+            else if (percentage >= 35) iqScore = 80 + Math.floor(Math.random() * 10);
+            else iqScore = 70 + Math.floor(Math.random() * 10);
+
+            // Get category
+            let category, desc, strengths, weaknesses;
+            if (iqScore >= 140) {
+                category = "Genius"; desc = "Selamat! Kamu memiliki kecerdasan di atas rata-rata yang luar biasa.";
+                strengths = ["Pemikiran abstrak tinggi", "Kemampuan analisis luar biasa", "Pemahaman pola kompleks"];
+                weaknesses = ["Terus tantang dirimu", "Eksplorasi bidang baru", "Bagikan pengetahuanmu"];
+            } else if (iqScore >= 120) {
+                category = "Superior"; desc = "Kamu memiliki kecerdasan di atas rata-rata. Kemampuan logika dan penalaranmu sangat baik.";
+                strengths = ["Logika yang kuat", "Penalaran efektif", "Pemahaman cepat"];
+                weaknesses = ["Perbanyak latihan soal kompleks", "Pelajari hal-hal baru", "Tingkatkan fokus"];
+            } else if (iqScore >= 110) {
+                category = "High Average"; desc = "Kamu memiliki kecerdasan yang baik, sedikit di atas rata-rata populasi.";
+                strengths = ["Pemahaman logis baik", "Kemampuan belajar cepat", "Adaptasi baik"];
+                weaknesses = ["Latihan penalaran lebih sering", "Perbanyak membaca", "Latih memori"];
+            } else if (iqScore >= 90) {
+                category = "Average"; desc = "Kamu memiliki kecerdasan rata-rata yang baik. Ini adalah range normal untuk kebanyakan orang.";
+                strengths = ["Pemahaman praktis", "Kemampuan sosial", "Adaptabilitas"];
+                weaknesses = ["Latihan puzzle dan teka-teki", "Tingkatkan membaca", "Latih logika"];
+            } else {
+                category = "Below Average"; desc = "Jangan khawatir! IQ hanya salah satu aspek kecerdasan. Kamu mungkin memiliki kelebihan di area lain.";
+                strengths = ["Kecerdasan emosional", "Kreativitas", "Kemampuan sosial"];
+                weaknesses = ["Latihan rutin dengan puzzle", "Perbanyak membaca", "Latihan fokus"];
+            }
+
+            // Display
+            document.getElementById('resultType').textContent = iqScore;
+            document.getElementById('resultTitle').textContent = category;
+            document.getElementById('resultDesc').textContent = desc;
+
+            // Hide traits, show IQ
+            document.getElementById('traitsSection').style.display = 'none';
+            document.getElementById('iqScoreSection').style.display = 'block';
+            document.getElementById('iqScore').textContent = iqScore;
+            document.getElementById('iqCorrect').textContent = `${correctAnswers} dari ${total} jawaban benar`;
+
+            document.getElementById('strengthsList').innerHTML = strengths.map(s => `<li>${s}</li>`).join('');
+            document.getElementById('weaknessesList').innerHTML = weaknesses.map(w => `<li>${w}</li>`).join('');
+        }
+
+        function resetQuiz() {
+            currentQuiz = null;
+            questions = [];
+            currentQuestion = 0;
+            scores = { EI: 0, SN: 0, TF: 0, JP: 0 };
+            correctAnswers = 0;
+        }
+
+        function shareResult() {
+            const type = document.getElementById('resultType').textContent;
+            const title = document.getElementById('resultTitle').textContent;
+            const text = currentQuiz === 'mbti' 
+                ? `🧠 Hasil MBTI Test saya: ${type} - ${title}\n\nCoba juga di Personality Quiz!`
+                : `💡 Skor IQ saya: ${type} - ${title}\n\nCoba juga di Personality Quiz!`;
+
+            if (navigator.share) {
+                navigator.share({ title: 'Personality Quiz Result', text: text });
+            } else {
+                navigator.clipboard.writeText(text);
+                alert('Hasil telah disalin ke clipboard!');
+            }
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // ==================== SNAKE GAME ====================
+        
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const GRID_SIZE = 20;
+        const CELL_SIZE = canvas.width / GRID_SIZE;
+
+        let snake = [];
+        let food = {};
+        let specialFood = null;
+        let specialFoodTimer = 0;
+        let direction = 'right';
+        let nextDirection = 'right';
+        let gameState = 'ready'; // ready, playing, paused, gameover
+        let score = 0;
+        let highScore = parseInt(localStorage.getItem('snakeHighScore') || '0');
+        let gameLoop = null;
+        let gameSpeed = 150;
+
+        // Touch handling
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        function initSnake() {
+            snake = [
+                { x: 10, y: 10 },
+                { x: 9, y: 10 },
+                { x: 8, y: 10 }
+            ];
+            direction = 'right';
+            nextDirection = 'right';
+            score = 0;
+            gameSpeed = 150;
+            specialFood = null;
+            specialFoodTimer = 0;
+            spawnFood();
+            updateScoreDisplay();
+        }
+
+        function spawnFood() {
+            do {
+                food = {
+                    x: Math.floor(Math.random() * GRID_SIZE),
+                    y: Math.floor(Math.random() * GRID_SIZE)
+                };
+            } while (snake.some(s => s.x === food.x && s.y === food.y));
+        }
+
+        function spawnSpecialFood() {
+            if (specialFood) return;
+            do {
+                specialFood = {
+                    x: Math.floor(Math.random() * GRID_SIZE),
+                    y: Math.floor(Math.random() * GRID_SIZE)
+                };
+            } while (snake.some(s => s.x === specialFood.x && s.y === specialFood.y) || 
+                     (specialFood.x === food.x && specialFood.y === food.y));
+            specialFoodTimer = 50;
+        }
+
+        function updateGame() {
+            direction = nextDirection;
+
+            const head = { ...snake[0] };
+            switch (direction) {
+                case 'up': head.y--; break;
+                case 'down': head.y++; break;
+                case 'left': head.x--; break;
+                case 'right': head.x++; break;
+            }
+
+            // Check wall collision
+            if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE) {
+                gameOver();
+                return;
+            }
+
+            // Check self collision
+            if (snake.some(s => s.x === head.x && s.y === head.y)) {
+                gameOver();
+                return;
+            }
+
+            snake.unshift(head);
+
+            // Check food
+            if (head.x === food.x && head.y === food.y) {
+                score += 10;
+                spawnFood();
+                if (gameSpeed > 50) gameSpeed -= 5;
+                if (Math.random() < 0.2) spawnSpecialFood();
+                updateScoreDisplay();
+            } else if (specialFood && head.x === specialFood.x && head.y === specialFood.y) {
+                score += 50;
+                specialFood = null;
+                specialFoodTimer = 0;
+                updateScoreDisplay();
+            } else {
+                snake.pop();
+            }
+
+            // Update special food timer
+            if (specialFood) {
+                specialFoodTimer--;
+                if (specialFoodTimer <= 0) specialFood = null;
+            }
+
+            draw();
+        }
+
+        function draw() {
+            // Clear
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Grid lines
+            ctx.strokeStyle = '#252540';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= GRID_SIZE; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * CELL_SIZE, 0);
+                ctx.lineTo(i * CELL_SIZE, canvas.height);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(0, i * CELL_SIZE);
+                ctx.lineTo(canvas.width, i * CELL_SIZE);
+                ctx.stroke();
+            }
+
+            // Food
+            ctx.fillStyle = '#F44336';
+            ctx.beginPath();
+            ctx.arc(food.x * CELL_SIZE + CELL_SIZE/2, food.y * CELL_SIZE + CELL_SIZE/2, CELL_SIZE/3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Special food
+            if (specialFood) {
+                ctx.fillStyle = specialFoodTimer < 15 ? `rgba(255, 215, 0, ${specialFoodTimer / 15})` : '#FFD700';
+                drawStar(specialFood.x * CELL_SIZE + CELL_SIZE/2, specialFood.y * CELL_SIZE + CELL_SIZE/2, 5, CELL_SIZE/2.5, CELL_SIZE/5);
+            }
+
+            // Snake
+            snake.forEach((segment, i) => {
+                const x = segment.x * CELL_SIZE + CELL_SIZE/2;
+                const y = segment.y * CELL_SIZE + CELL_SIZE/2;
+                const sizeFactor = 1 - (i / snake.length) * 0.3;
+                const radius = (CELL_SIZE/2 - 2) * sizeFactor;
+
+                ctx.fillStyle = i === 0 ? '#4CAF50' : (i % 2 === 0 ? '#81C784' : '#4CAF50');
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Eyes on head
+                if (i === 0) {
+                    const eyeOffset = CELL_SIZE / 4;
+                    let eye1X, eye1Y, eye2X, eye2Y;
+                    switch (direction) {
+                        case 'up': eye1X = x - eyeOffset; eye1Y = y - eyeOffset/2; eye2X = x + eyeOffset; eye2Y = y - eyeOffset/2; break;
+                        case 'down': eye1X = x - eyeOffset; eye1Y = y + eyeOffset/2; eye2X = x + eyeOffset; eye2Y = y + eyeOffset/2; break;
+                        case 'left': eye1X = x - eyeOffset/2; eye1Y = y - eyeOffset; eye2X = x - eyeOffset/2; eye2Y = y + eyeOffset; break;
+                        case 'right': eye1X = x + eyeOffset/2; eye1Y = y - eyeOffset; eye2X = x + eyeOffset/2; eye2Y = y + eyeOffset; break;
+                    }
+                    ctx.fillStyle = 'white';
+                    ctx.beginPath(); ctx.arc(eye1X, eye1Y, CELL_SIZE/8, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(eye2X, eye2Y, CELL_SIZE/8, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = 'black';
+                    ctx.beginPath(); ctx.arc(eye1X, eye1Y, CELL_SIZE/16, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(eye2X, eye2Y, CELL_SIZE/16, 0, Math.PI * 2); ctx.fill();
+                }
+            });
+
+            // Overlay for non-playing states
+            if (gameState !== 'playing') {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 24px Poppins';
+                ctx.textAlign = 'center';
+
+                if (gameState === 'ready') {
+                    ctx.fillText('🐍 SNAKE GAME', canvas.width/2, canvas.height/2 - 40);
+                    ctx.font = '16px Poppins';
+                    ctx.fillStyle = '#aaa';
+                    ctx.fillText('Tap START to play', canvas.width/2, canvas.height/2);
+                    ctx.fillText(`High Score: ${highScore}`, canvas.width/2, canvas.height/2 + 30);
+                } else if (gameState === 'paused') {
+                    ctx.fillText('PAUSED', canvas.width/2, canvas.height/2 - 20);
+                    ctx.font = '16px Poppins';
+                    ctx.fillStyle = '#aaa';
+                    ctx.fillText('Tap RESUME to continue', canvas.width/2, canvas.height/2 + 20);
+                } else if (gameState === 'gameover') {
+                    ctx.fillText('GAME OVER', canvas.width/2, canvas.height/2 - 50);
+                    ctx.font = '16px Poppins';
+                    ctx.fillStyle = '#aaa';
+                    ctx.fillText(`Score: ${score}`, canvas.width/2, canvas.height/2 - 10);
+                    if (score >= highScore && score > 0) {
+                        ctx.fillStyle = '#FFD700';
+                        ctx.fillText('🏆 NEW HIGH SCORE! 🏆', canvas.width/2, canvas.height/2 + 20);
+                    } else {
+                        ctx.fillText(`High Score: ${highScore}`, canvas.width/2, canvas.height/2 + 20);
+                    }
+                    ctx.fillStyle = '#aaa';
+                    ctx.fillText('Tap START to play again', canvas.width/2, canvas.height/2 + 60);
+                }
+            }
+        }
+
+        function drawStar(cx, cy, spikes, outerRadius, innerRadius) {
+            ctx.beginPath();
+            for (let i = 0; i < spikes * 2; i++) {
+                const radius = i % 2 === 0 ? outerRadius : innerRadius;
+                const angle = (i * Math.PI / spikes) - Math.PI / 2;
+                const x = cx + radius * Math.cos(angle);
+                const y = cy + radius * Math.sin(angle);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function gameOver() {
+            gameState = 'gameover';
+            clearInterval(gameLoop);
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('snakeHighScore', highScore);
+            }
+            updateScoreDisplay();
+            document.getElementById('snakeStartBtn').textContent = '🔄 RESTART';
+            draw();
+        }
+
+        function updateScoreDisplay() {
+            document.getElementById('snakeScore').textContent = `Score: ${score}`;
+            document.getElementById('snakeHighScore').textContent = `Best: ${highScore}`;
+        }
+
+        function setSnakeDirection(dir) {
+            if (gameState !== 'playing') return;
+            const opposites = { up: 'down', down: 'up', left: 'right', right: 'left' };
+            if (dir !== opposites[direction]) {
+                nextDirection = dir;
+            }
+        }
+
+        function startSnake() {
+            showScreen('snakeScreen');
+            document.getElementById('snakeHighScore').textContent = `Best: ${highScore}`;
+            initSnake();
+            draw();
+        }
+
+        function toggleSnakeGame() {
+            if (gameState === 'playing') {
+                gameState = 'paused';
+                clearInterval(gameLoop);
+                document.getElementById('snakeStartBtn').textContent = '▶️ RESUME';
+                draw();
+            } else if (gameState === 'paused') {
+                gameState = 'playing';
+                gameLoop = setInterval(updateGame, gameSpeed);
+                document.getElementById('snakeStartBtn').textContent = '⏸️ PAUSE';
+            } else {
+                initSnake();
+                gameState = 'playing';
+                gameLoop = setInterval(updateGame, gameSpeed);
+                document.getElementById('snakeStartBtn').textContent = '⏸️ PAUSE';
+            }
+        }
+
+        function exitSnake() {
+            gameState = 'ready';
+            clearInterval(gameLoop);
+            document.getElementById('snakeStartBtn').textContent = '▶️ START';
+            goHome();
+        }
+
+        // Touch/Swipe controls
+        canvas.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', (e) => {
+            if (gameState !== 'playing') return;
+            const touchEndX = e.changedTouches[0].clientX;
+            const touchEndY = e.changedTouches[0].clientY;
+            const deltaX = touchEndX - touchStartX;
+            const deltaY = touchEndY - touchStartY;
+            const threshold = 30;
+
+            if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > threshold) {
+                setSnakeDirection(deltaX > 0 ? 'right' : 'left');
+            } else if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > threshold) {
+                setSnakeDirection(deltaY > 0 ? 'down' : 'up');
+            }
+        }, { passive: true });
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (gameState !== 'playing') return;
+            switch (e.key) {
+                case 'ArrowUp': case 'w': case 'W': setSnakeDirection('up'); break;
+                case 'ArrowDown': case 's': case 'S': setSnakeDirection('down'); break;
+                case 'ArrowLeft': case 'a': case 'A': setSnakeDirection('left'); break;
+                case 'ArrowRight': case 'd': case 'D': setSnakeDirection('right'); break;
+            }
+        });
+
+        // Initial draw
+        draw();
+    </script>
+</body>
+</html>
